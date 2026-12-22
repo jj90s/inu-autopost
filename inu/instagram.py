@@ -1,6 +1,7 @@
-"""Instagram API (Instagram 로그인 방식)로 캐러셀을 게시합니다."""
-import os
-import subprocess
+"""Instagram API (페이스북 로그인 방식, graph.facebook.com)로 캐러셀을 게시합니다.
+
+토큰은 페이스북 페이지 액세스 토큰(만료 없음)을 씁니다.
+"""
 import time
 
 import requests
@@ -9,7 +10,7 @@ from . import config
 
 
 def _base():
-    return f"https://graph.instagram.com/{config.IG_API_VERSION}"
+    return f"https://graph.facebook.com/{config.IG_API_VERSION}"
 
 
 def _check(r):
@@ -61,17 +62,9 @@ def publish_carousel(image_urls: list[str], caption: str) -> str:
         return ""
 
 
-def refresh_token() -> bool:
-    """장기 토큰(60일)을 연장하고, GH_PAT가 있으면 GitHub Secret도 새 값으로 바꿉니다."""
-    r = requests.get("https://graph.instagram.com/refresh_access_token",
-                     params={"grant_type": "ig_refresh_token", "access_token": config.IG_ACCESS_TOKEN},
-                     timeout=30)
-    new = _check(r).get("access_token")
-    if not new:
-        return False
-    if new != config.IG_ACCESS_TOKEN and config.GH_PAT and config.GITHUB_REPOSITORY:
-        env = dict(os.environ, GH_TOKEN=config.GH_PAT)
-        subprocess.run(["gh", "secret", "set", "IG_ACCESS_TOKEN", "--repo", config.GITHUB_REPOSITORY,
-                        "--body", new], check=True, env=env, capture_output=True)
-    config.IG_ACCESS_TOKEN = new
+def check_token() -> bool:
+    """토큰이 아직 유효한지 확인합니다 (계정 정보 조회)."""
+    r = requests.get(f"{_base()}/{config.IG_USER_ID}",
+                     params={"fields": "username", "access_token": config.IG_ACCESS_TOKEN}, timeout=30)
+    _check(r)
     return True

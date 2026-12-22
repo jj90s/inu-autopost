@@ -22,8 +22,7 @@ TELEGRAM_BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
 IG_USER_ID = os.environ.get("IG_USER_ID", "")
 IG_ACCESS_TOKEN = os.environ.get("IG_ACCESS_TOKEN", "")
-IG_API_VERSION = os.environ.get("IG_API_VERSION", "v23.0")
-GH_PAT = os.environ.get("GH_PAT", "")              # 인스타 토큰 자동 연장용 (선택)
+IG_API_VERSION = os.environ.get("IG_API_VERSION", "v26.0")
 
 # 게시용 이미지 공개 주소: 이 저장소의 raw 주소
 GITHUB_REPOSITORY = os.environ.get("GITHUB_REPOSITORY", "")   # 예: user/inu-autopost

@@ -3,7 +3,7 @@
 2) 블로그 새 글을 찾아 '새 글 대기열'에 넣기
 3) 게시하는 요일이면 다음 글로 카드를 만들어 미리보기 전송
    - 새 글 대기열(최신 글부터) → 없으면 직접 넣은 글 번호 대기열(넣은 순서대로)
-4) 인스타 토큰 연장(주 1회)
+4) 인스타 연결 상태 점검(주 1회)
 """
 import os
 import re
@@ -245,10 +245,10 @@ def main():
 
     if config.IG_ACCESS_TOKEN and state.now() - st["token_refreshed_at"] > WEEK:
         try:
-            instagram.refresh_token()
+            instagram.check_token()          # 주 1회 토큰 상태 점검
             st["token_refreshed_at"] = state.now()
         except Exception as e:
-            notify(f"⚠️ 인스타 토큰 연장에 실패했어요. 토큰을 새로 발급해야 할 수 있어요.\n{e}")
+            notify(f"⚠️ 인스타 연결에 문제가 있어요. 토큰을 새로 발급해야 할 수 있어요.\n{e}")
             st["token_refreshed_at"] = state.now() - WEEK + 24 * 3600
 
     if state.now() - st["heartbeat_at"] > WEEK:
