@@ -1,0 +1,63 @@
+name: 인스타 자동 게시
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"      # 15분마다 (승인 버튼 확인 + 새 글 확인)
+  workflow_dispatch:
+    inputs:
+      test_log_no:
+        description: "시험할 블로그 글 번호 (비우면 평소처럼 새 글만 확인)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: autopost
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: 한글 폰트 설치
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk
+
+      - name: 패키지 설치
+        run: pip install -r requirements.txt
+
+      - name: 실행
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          GH_PAT: ${{ secrets.GH_PAT }}
+          BLOG_ID: ${{ vars.BLOG_ID || 'inuhomecare' }}
+          POST_WEEKDAYS: ${{ vars.POST_WEEKDAYS || '0,2,4' }}
+          PREVIEW_HOUR: ${{ vars.PREVIEW_HOUR || '9' }}
+          TEST_LOG_NO: ${{ github.event.inputs.test_log_no }}
+        run: python -m inu.main
+
+      - name: 상태와 카드 저장
+        if: always()
+        run: |
+          git config user.name "autopost-bot"
+          git config user.email "autopost-bot@users.noreply.github.com"
+          [ -f state.json ] && git add state.json
+          [ -d cards ] && git add cards
+          if ! git diff --cached --quiet; then
+            git commit -m "자동 게시 상태 업데이트" -q
+            git pull --rebase -q || true
+            git push -q
+          fi
