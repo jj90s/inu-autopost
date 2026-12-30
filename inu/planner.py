@@ -30,7 +30,8 @@ SYSTEM = f"""당신은 '{config.BRAND_NAME}'(서울/경기 에어컨·세탁기�
 - 캡션 끝에 반드시 아래 두 줄을 그대로:
 💬 카톡 상담은 프로필 링크에서
 📞 전화 상담 {config.PHONE}
-- hashtags: 6~10개. 지역+가전+청소 조합 위주, '#{config.BRAND_NAME}' 포함.
+- hashtags: 최대 5개 ('#{config.BRAND_NAME}' 포함). 글에 나온 구체적인 지역(시·구·동 단위, 예: 남양주, 다산, 노원, 성동구) + 가전 + 청소 조합으로.
+- '#가전청소' 같은 포괄적인 태그와 경기·수도권 같은 넓은 지역 태그는 쓰지 마세요. (서울·인천은 괜찮아요)
 
 [출력 형식] JSON 하나만, 설명 없이:
 {{"cards":[{{"type":"full","photo":0,"label":"","head":["",""],"body":[""],"focus":[0.5,0.5]}},
@@ -114,6 +115,25 @@ def make_plan(post) -> dict:
     raise ValueError(f"카드 구성 실패: {last_err}")
 
 
+MAX_TAGS = 5
+BANNED_TAG_WORDS = ["가전청소"]                         # 들어가면 빼는 태그
+BROAD_REGIONS = ["경기", "수도권", "전국"]  # 이걸로 시작하는 태그는 빼기
+
+
+def clean_tags(tags) -> list[str]:
+    out = []
+    brand = "#" + config.BRAND_NAME
+    for t in tags or []:
+        t = "#" + str(t).strip().lstrip("#").replace(" ", "")
+        word = t[1:]
+        if len(word) < 2 or t in out or t == brand:
+            continue
+        if any(b in word for b in BANNED_TAG_WORDS) or any(word.startswith(r) for r in BROAD_REGIONS):
+            continue
+        out.append(t)
+    return out[: MAX_TAGS - 1] + [brand]
+
+
 def full_caption(plan: dict) -> str:
-    tags = " ".join(t if t.startswith("#") else "#" + t for t in plan.get("hashtags", []))
-    return (plan.get("caption", "").strip() + ("\n\n" + tags if tags else "")).strip()[:2200]
+    tags = " ".join(clean_tags(plan.get("hashtags", [])))
+    return (plan.get("caption", "").strip() + "\n\n" + tags).strip()[:2200]
