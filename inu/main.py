@@ -110,6 +110,7 @@ def publish(st, log_no, msg_id):
         link = instagram.publish_carousel(urls, post["caption"])
         post.update(status="published", permalink=link, published_at=now_ts())
         telegram.edit_text(msg_id, f"✅ 인스타에 게시했어요\n{post.get('title', '')}\n{link}")
+        notify(f"✅ 인스타에 게시했어요\n{post.get('title', '')}\n{link}")   # 수정된 메시지는 알림이 안 가서 새 메시지로도 알림
     except Exception as e:
         post["status"] = "failed_publish"
         notify(f"⚠️ 게시에 실패했어요: {e}\n잠시 뒤 다시 눌러 주세요.",

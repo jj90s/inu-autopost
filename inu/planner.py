@@ -15,7 +15,7 @@ SYSTEM = f"""당신은 '{config.BRAND_NAME}'(서울/경기 에어컨·세탁기�
 
 [카드 규칙]
 - 카드는 {config.MIN_CONTENT_CARDS}~{config.MAX_CONTENT_CARDS}장. (업체 소개 마지막 장은 자동으로 붙으니 만들지 마세요.)
-- 1장은 표지: type "full". label에 '지역 · 가전 + 작업', head에 궁금증을 부르는 한두 줄.
+- 1장은 표지: type "full". label에 '지역 · 가전 + 작업', head에 궁금증을 부르는 두 줄. 표지 head는 크게 들어가니 각 줄 9자 이내(공백 포함)로 짧게.
 - 흐름 예: 표지 → 왜 청소가 필요한지 → 분해 후 오염 상태 → 전후 비교 1~3장 → 관리 팁(글에 있을 때만).
 - type "full": 사진 한 장을 배경으로. photo = 사진 번호.
 - type "split": 같은 부품의 세척 전(before)과 후(after) 사진을 나란히. 반드시 같은 부품·비슷한 각도인 사진끼리 짝지으세요. 확실한 짝이 없으면 split을 만들지 마세요.

@@ -61,17 +61,17 @@ def page_chip(d, n, total, dark=True):
 def brand_chip(d):
     f = font("Bold", 30)
     tw = d.textlength(config.BRAND_NAME, font=f)
-    d.rounded_rectangle((56, 56, 56 + tw + 44, 112), 28, fill=(255, 255, 255))
-    d.text((78, 84), config.BRAND_NAME, font=f, fill=NAVY, anchor="lm")
+    d.rounded_rectangle((SAFE_X, 64, SAFE_X + tw + 44, 120), 28, fill=(255, 255, 255))
+    d.text((SAFE_X + 22, 92), config.BRAND_NAME, font=f, fill=NAVY, anchor="lm")
 
 
-def _text_block(d, x, y, label, head, body, hs, bs, max_w, draw=True):
+def _text_block(d, x, y, label, head, body, hs, bs, max_w, draw=True, ls=34):
     hs = fit_size(d, head, "Black", hs, max_w)
     bs = fit_size(d, body, "Medium", bs, max_w, 28) if body else bs
     if label:
         if draw:
-            d.text((x, y), label, font=font("Bold", 34), fill=ACCENT)
-        y += 62
+            d.text((x, y), label, font=font("Bold", ls), fill=ACCENT)
+        y += int(ls * 1.8)
     for line in head:
         if draw:
             d.text((x, y), line, font=font("Black", hs), fill=WHITE)
@@ -85,17 +85,22 @@ def _text_block(d, x, y, label, head, body, hs, bs, max_w, draw=True):
     return y
 
 
+SAFE_BOTTOM = 1130     # 정사각형으로 잘려도(아래 135px) 글이 남도록
+SAFE_X = 72            # 3:4 그리드로 잘려도(좌우 34px) 여백이 남도록
+
+
 def full_card(photo, n, total, label, head, body, focus=(0.5, 0.5)):
+    cover_card = n == 1
+    hs, bs, ls = (104, 42, 42) if cover_card else (76, 40, 36)
     bg = cover(photo, W, H, *focus).convert("RGBA")
-    bg = Image.alpha_composite(bg, gradient(0, 220, 120, 0))
+    bg = Image.alpha_composite(bg, gradient(0, 260, 130, 0))
     probe = ImageDraw.Draw(Image.new("RGB", (10, 10)))
-    th = _text_block(probe, 0, 0, label, head, body, 72, 38, W - 128, draw=False)
-    top = H - 90 - th
-    bg = Image.alpha_composite(bg, gradient(top - 380, top + 40, 0, 235))
+    th = _text_block(probe, 0, 0, label, head, body, hs, bs, W - 2 * SAFE_X, draw=False, ls=ls)
+    top = SAFE_BOTTOM - th
+    bg = Image.alpha_composite(bg, gradient(top - 420, top + 60, 0, 225 if cover_card else 215))
     d = ImageDraw.Draw(bg)
     brand_chip(d)
-    page_chip(d, n, total)
-    _text_block(d, 64, top, label, head, body, 72, 38, W - 128)
+    _text_block(d, SAFE_X, top, label, head, body, hs, bs, W - 2 * SAFE_X, ls=ls)
     return bg.convert("RGB")
 
 
@@ -111,8 +116,7 @@ def split_card(before, after, n, total, label, head, body,
     bg = Image.new("RGB", (W, H), NAVY)
     d = ImageDraw.Draw(bg)
     brand_chip(d)
-    page_chip(d, n, total)
-    y = _text_block(d, 64, 160, label, head, body, 60, 34, W - 128)
+    y = _text_block(d, SAFE_X, 170, label, head, body, 62, 34, W - 2 * SAFE_X)
     top = y + 30
     gap, m = 16, 40
     pw = (W - 2 * m - gap) // 2
@@ -130,7 +134,6 @@ def split_card(before, after, n, total, label, head, body,
 def brand_card(n, total):
     bg = Image.new("RGB", (W, H), NAVY)
     d = ImageDraw.Draw(bg)
-    page_chip(d, n, total, dark=False)
     C = W // 2
     d.text((C, 400), config.BRAND_NAME, font=font("Black", 112), fill=WHITE, anchor="mm")
     d.line((C - 40, 500, C + 40, 500), fill=ACCENT, width=6)
