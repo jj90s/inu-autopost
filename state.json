@@ -69,14 +69,13 @@
   },
   "tg_offset": 924755990,
   "token_refreshed_at": 1798090339,
-  "heartbeat_at": 1798003378,
+  "heartbeat_at": 1798608675,
   "blog_queue": [
     "224535571658",
     "224529426729"
   ],
   "manual_queue": [],
   "preview_log": [
-    1798003349,
     1798004421
   ],
   "reminded_on": "2026-12-29"
